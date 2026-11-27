@@ -11,6 +11,7 @@ A collection of custom nodes for ComfyUI by Mickmumpitz.
 - **Utilities** — Resolution pickers (including **MiniMax H3 Resolution**, which takes the aspect ratio from the reference clip because H3 reframes rather than letterboxes, and scales the canvas from there), preprocessing settings, execution gates, and other helper nodes
 - **Consistent Character Creator** — LoRA dataset tools: batch loaders, the model-specific captioning Prompt Studio, the Ideogram 4 tagger, bbox converters, the interactive Dataset Reviewer, face-area batch routing, and a branch gate
 - **Comp** — Putting an AI render back onto its plate: **Plate Align** (re-time + one affine correction per frame, 1:1 onto the full-resolution plate), **Grade Match** (colours to the plate), **Regrain** (adds the plate's missing grain) and **Plate Comp** (result inside your mask, plate everywhere else, soft edge). CPU only, no model
+- **Upscale** — Video upscaling tools from the upscaler benchmark: **Detail Stabilizer** (steadies fine detail that flickers after AI upscaling; OpenCV flow, no model), **Open-H3 IC** (port of NVIDIA's Open-H3-Regenerate-2K-IC to ComfyUI's MiniMax-H3 model; Apache-2.0) and **Kandinsky6 SR** (kandinskylab's Kandinsky 6 video super-resolution, Apache-2.0, with optional decode splitting for lower memory). Model files are not included; see the README in each `nodes/upscale/` folder
 
 ## Installation
 

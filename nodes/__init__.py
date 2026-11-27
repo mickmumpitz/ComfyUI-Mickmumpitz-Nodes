@@ -78,6 +78,9 @@ from .add_blank_frames import NODE_DISPLAY_NAME_MAPPINGS as ADD_BLANK_FRAMES_DIS
 # Grouped subpackage: Comp (render back onto its plate: align, grade, regrain, plate comp).
 from .comp import NODE_CLASS_MAPPINGS as COMP_MAPPINGS
 from .comp import NODE_DISPLAY_NAME_MAPPINGS as COMP_DISPLAY_MAPPINGS
+# Grouped subpackage: Upscale (Detail Stabilizer, Open-H3 IC, Kandinsky6 SR); each group loads on its own.
+from .upscale import NODE_CLASS_MAPPINGS as UPSCALE_MAPPINGS
+from .upscale import NODE_DISPLAY_NAME_MAPPINGS as UPSCALE_DISPLAY_MAPPINGS
 
 NODE_CLASS_MAPPINGS = {
     # **PREVIEW_BRIDGE_MAPPINGS,
@@ -116,6 +119,7 @@ NODE_CLASS_MAPPINGS = {
     **STORYBOARD_MAPPINGS,
     **ADD_BLANK_FRAMES_MAPPINGS,
     **COMP_MAPPINGS,
+    **UPSCALE_MAPPINGS,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -155,4 +159,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     **STORYBOARD_DISPLAY_MAPPINGS,
     **ADD_BLANK_FRAMES_DISPLAY_MAPPINGS,
     **COMP_DISPLAY_MAPPINGS,
+    **UPSCALE_DISPLAY_MAPPINGS,
 }
