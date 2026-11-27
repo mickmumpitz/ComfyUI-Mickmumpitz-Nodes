@@ -315,8 +315,19 @@ function findSetNodeByName(name) {
     return null;
 }
 
-function rebuildOutputsFromMeta(node, meta) {
+// `prevSources` are the Bundle slots the node's current outputs were built from.
+// Outputs whose slot is gone are removed first, so the links on the remaining
+// outputs stay on their own wire instead of shifting onto a neighbour.
+function rebuildOutputsFromMeta(node, meta, prevSources) {
     const wantCount = meta.names.length;
+    if (prevSources.length === node.outputs.length && meta.sources.length === wantCount) {
+        const kept = prevSources.filter(s => meta.sources.includes(s));
+        if (kept.every((s, i) => meta.sources[i] === s)) {
+            for (let i = prevSources.length - 1; i >= 0; i--) {
+                if (!meta.sources.includes(prevSources[i])) node.removeOutput(i);
+            }
+        }
+    }
     for (let i = 0; i < wantCount; i++) {
         const wantName = meta.names[i] || `output_${i + 1}`;
         const wantType = meta.types[i] || "*";
@@ -347,15 +358,11 @@ function rebuildOutputsFromMeta(node, meta) {
 }
 
 function applyUnbundleOutputs(node) {
-    let srcBundle = resolveSourceBundle(node, 0);
-    let meta;
-    if (srcBundle) {
-        meta = readBundleMeta(srcBundle);
-        setWidgetValue(node, SAVED_META_WIDGET, JSON.stringify(meta));
-    } else {
-        meta = readSavedMeta(node);
-    }
-    rebuildOutputsFromMeta(node, meta);
+    const srcBundle = resolveSourceBundle(node, 0);
+    const saved = readSavedMeta(node);
+    const meta = srcBundle ? readBundleMeta(srcBundle) : saved;
+    if (srcBundle) setWidgetValue(node, SAVED_META_WIDGET, JSON.stringify(meta));
+    rebuildOutputsFromMeta(node, meta, saved.sources);
 }
 
 function findBundleByName(name) {
@@ -395,14 +402,10 @@ function uniqueBundleName(excludeNode) {
 function applyUnbundleByNameOutputs(node) {
     const selected = getWidgetValue(node, SOURCE_BUNDLE_WIDGET);
     const srcBundle = findBundleByName(selected);
-    let meta;
-    if (srcBundle) {
-        meta = readBundleMeta(srcBundle);
-        setWidgetValue(node, SAVED_META_WIDGET, JSON.stringify(meta));
-    } else {
-        meta = readSavedMeta(node);
-    }
-    rebuildOutputsFromMeta(node, meta);
+    const saved = readSavedMeta(node);
+    const meta = srcBundle ? readBundleMeta(srcBundle) : saved;
+    if (srcBundle) setWidgetValue(node, SAVED_META_WIDGET, JSON.stringify(meta));
+    rebuildOutputsFromMeta(node, meta, saved.sources);
 }
 
 function refreshAllUnbundles() {
@@ -421,7 +424,24 @@ function installNameWidgetCallback(node) {
     };
 }
 
+// LiteGraph replays onConnectionsChange for every slot while a node is loaded,
+// before widget values and the other nodes are restored. Reacting to those
+// rebuilds Unbundle outputs from half-loaded Bundles and drops their links.
+function patchConfigure(nodeType) {
+    const origConfigure = nodeType.prototype.configure;
+    nodeType.prototype.configure = function () {
+        this._mmzConfiguring = true;
+        try {
+            return origConfigure.apply(this, arguments);
+        } finally {
+            this._mmzConfiguring = false;
+        }
+    };
+}
+
 function patchBundle(nodeType) {
+    patchConfigure(nodeType);
+
     const origCreated = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function () {
         origCreated?.apply(this, arguments);
@@ -445,6 +465,7 @@ function patchBundle(nodeType) {
     const origConn = nodeType.prototype.onConnectionsChange;
     nodeType.prototype.onConnectionsChange = function (type, slotIndex, isConnected, linkInfo) {
         origConn?.apply(this, arguments);
+        if (this._mmzConfiguring) return;
         if (type !== LiteGraph.INPUT) return;
         const slot = this.inputs?.[slotIndex];
         if (!slot) return;
@@ -563,6 +584,8 @@ function patchBundle(nodeType) {
 }
 
 function patchUnbundle(nodeType) {
+    patchConfigure(nodeType);
+
     const origCreated = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function () {
         origCreated?.apply(this, arguments);
@@ -576,6 +599,7 @@ function patchUnbundle(nodeType) {
     const origConn = nodeType.prototype.onConnectionsChange;
     nodeType.prototype.onConnectionsChange = function (type, slotIndex) {
         origConn?.apply(this, arguments);
+        if (this._mmzConfiguring) return;
         if (type !== LiteGraph.INPUT) return;
         if (slotIndex !== 0) return;
         applyUnbundleOutputs(this);
