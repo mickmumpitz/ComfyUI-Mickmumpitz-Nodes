@@ -10,6 +10,7 @@ A collection of custom nodes for ComfyUI by Mickmumpitz.
 - **String Batch** — Story/style selectors and string batch processing
 - **Utilities** — Resolution pickers (including **MiniMax H3 Resolution**, which takes the aspect ratio from the reference clip because H3 reframes rather than letterboxes, and scales the canvas from there), preprocessing settings, execution gates, and other helper nodes
 - **Consistent Character Creator** — LoRA dataset tools: batch loaders, the model-specific captioning Prompt Studio, the Ideogram 4 tagger, bbox converters, the interactive Dataset Reviewer, face-area batch routing, and a branch gate
+- **Comp** — Putting an AI render back onto its plate: **Plate Align** (re-time + one affine correction per frame, 1:1 onto the full-resolution plate), **Grade Match** (colours to the plate), **Regrain** (adds the plate's missing grain) and **Plate Comp** (result inside your mask, plate everywhere else, soft edge). CPU only, no model
 
 ## Installation
 
