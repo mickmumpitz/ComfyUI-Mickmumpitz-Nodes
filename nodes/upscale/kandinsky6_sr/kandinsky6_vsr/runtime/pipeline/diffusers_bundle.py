@@ -254,7 +254,7 @@ def lu_state_prefix(target_scale: str) -> str:
     return f"_models.{indices[target_scale]}."
 
 
-def lu_bank_conf_from_component(lu_dir: Path) -> DictConfig:
+def lu_bank_conf_from_component(lu_dir: Path, weights: Path | None = None) -> DictConfig:
     """Build the latent-upscaler bank conf from the bundle's ``latent_upscaler`` component.
 
     Every upscaler of the bank lives in the one weights file, under its
@@ -263,6 +263,8 @@ def lu_bank_conf_from_component(lu_dir: Path) -> DictConfig:
 
     Args:
         lu_dir: The bundle's ``latent_upscaler`` component directory.
+        weights: The bank's weights file, when it does not sit in ``lu_dir`` (Mickmumpitz change: single-file
+            layout with a bundled config). Defaults to ``lu_dir / COMPONENT_WEIGHTS``.
 
     Returns:
         A conf in the bank-YAML layout (``latent_upscaler.models``).
@@ -274,7 +276,7 @@ def lu_bank_conf_from_component(lu_dir: Path) -> DictConfig:
     if "models" not in config:
         msg = f"{lu_dir} is not a latent-upscaler bank component: its config.json has no models list"
         raise ValueError(msg)
-    weights = str(lu_dir / COMPONENT_WEIGHTS)
+    weights = str(weights if weights is not None else lu_dir / COMPONENT_WEIGHTS)
     keys = ()
     if Path(weights).is_file():
         # Inspect only names in the header, never materialize the model tensors.

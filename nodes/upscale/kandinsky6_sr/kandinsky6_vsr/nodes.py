@@ -89,14 +89,48 @@ def _full_model_path(name):
     return None
 
 
+# Mickmumpitz change (Comfy Cloud): single-file layout. Comfy Cloud's editor only knows model files that sit directly
+# in a model folder, so the released KVAE and latent upscaler can also be stored as one file each, straight in
+# diffusion_models/, under a name that starts with "kandinsky6" and contains "vae" or "latent_upscaler"
+# (e.g. kandinsky6_vsr_vae.safetensors). Their config.json (unchanged copies from the released bundle) then
+# comes from bundled_configs/ in this package.
+_BUNDLED_CONFIGS = Path(__file__).parent / "bundled_configs"
+
+
+def _flat_component(name):
+    """Mickmumpitz change (Comfy Cloud): 'vae' / 'latent_upscaler' for a single-file name, else None."""
+    stem = Path(str(name).replace("\\", "/")).name.lower().replace("-", "")
+    if not stem.startswith("kandinsky6"):
+        return None
+    if "latent_upscaler" in stem or "latentupscaler" in stem:
+        return "latent_upscaler"
+    return "vae" if "vae" in stem else None
+
+
+def _config_dir(path):
+    """Mickmumpitz change (Comfy Cloud): the folder holding *path*'s config.json: beside it, or the bundled copy."""
+    if path.name == COMPONENT_WEIGHTS and (path.parent / "config.json").is_file():
+        return path.parent
+    component = _flat_component(path.name)
+    if component and (_BUNDLED_CONFIGS / component / "config.json").is_file():
+        return _BUNDLED_CONFIGS / component
+    return None
+
+
 def _diffusers_config(path):
     """Inspect JSON beside a bundle component without converting or writing sidecars."""
-    if path.name != COMPONENT_WEIGHTS or not (path.parent / "config.json").is_file():
+    config_dir = _config_dir(path)  # Mickmumpitz change (Comfy Cloud): was path.parent, only for COMPONENT_WEIGHTS
+    if config_dir is None:
         return None
     try:
-        return read_component_config(path.parent)
+        return read_component_config(config_dir)
     except (AttributeError, TypeError) as error:
-        raise ValueError(f"Expected a JSON object in {path.parent / 'config.json'}") from error
+        raise ValueError(f"Expected a JSON object in {config_dir / 'config.json'}") from error
+
+
+def _lu_bank_conf(path):
+    """Mickmumpitz change (Comfy Cloud): the latent-upscaler bank conf, with the config beside the weights or bundled."""
+    return lu_bank_conf_from_component(_config_dir(path), weights=path)
 
 
 def _resolve_model_file(name, kind):
@@ -146,12 +180,12 @@ def _bundle_component(name, component):
     return path.parent.name == component and path.name == COMPONENT_WEIGHTS
 
 
-def _list_kvae_checkpoints():
+def _recognized_kvae_checkpoints():
     names = []
     for name in _model_files():
         if Path(name).suffix.lower() not in _KVAE_SUFFIXES:
             continue
-        if _bundle_component(name, "vae"):  # Mickmumpitz change (Comfy Cloud)
+        if _bundle_component(name, "vae") or _flat_component(name) == "vae":  # Mickmumpitz change (Comfy Cloud)
             names.append(name)
             continue
         path = _full_model_path(name)
@@ -166,12 +200,12 @@ def _list_kvae_checkpoints():
     return sorted(names)
 
 
-def _list_latent_upscaler_checkpoints():
+def _recognized_latent_upscaler_checkpoints():
     names = []
     for name in _model_files():
         if Path(name).suffix.lower() not in _LU_SUFFIXES:
             continue
-        if _bundle_component(name, "latent_upscaler"):  # Mickmumpitz change (Comfy Cloud)
+        if _bundle_component(name, "latent_upscaler") or _flat_component(name) == "latent_upscaler":  # Mickmumpitz change (Comfy Cloud)
             names.append(name)
             continue
         path = _full_model_path(name)
@@ -193,6 +227,26 @@ def _list_latent_upscaler_checkpoints():
         if any(str(entry.get("target_scale", "4x")) in ("2x", "4x") for entry in _lu_entries_for(path)):
             names.append(name)
     return sorted(names)
+
+
+def _recognized_then_others(recognized, suffixes):
+    """Mickmumpitz change (Comfy Cloud): the recognized files first, then every other model file of a fitting type.
+
+    The list is no longer filtered down to recognized files. Comfy Cloud records each node's list while it builds
+    the image, with one placeholder file per model folder, and later swaps the placeholder for the real files; a
+    filtered list drops the placeholder and stays empty there. ComfyUI's own loaders list every file as well.
+    A wrong pick still fails with a clear error when the model loads."""
+    known = set(recognized)
+    others = sorted(name for name in _model_files() if Path(name).suffix.lower() in suffixes and name not in known)
+    return list(recognized) + others
+
+
+def _list_kvae_checkpoints():
+    return _recognized_then_others(_recognized_kvae_checkpoints(), _KVAE_SUFFIXES)
+
+
+def _list_latent_upscaler_checkpoints():
+    return _recognized_then_others(_recognized_latent_upscaler_checkpoints(), _LU_SUFFIXES)
 
 
 def _patcher(module, load_device, offload_device):
@@ -262,7 +316,7 @@ class Kandinsky6SRVAELoader:
         if component is not None:
             if (component.get("spatial_factor"), component.get("temporal_factor")) != (SPATIAL_FACTOR, TEMPORAL_FACTOR):
                 raise ValueError("KVAE component must use the released spatial/temporal factors (16, 4).")
-            architecture = kvae_architecture(path.parent)
+            architecture = kvae_architecture(_config_dir(path))  # Mickmumpitz change (Comfy Cloud): was path.parent
             if any(
                 params.get("z_channels") != int(DIT_CONFIG["in_visual_dim"])
                 for params in (architecture.encoder_params, architecture.decoder_params)
@@ -329,7 +383,7 @@ class Kandinsky6LatentUpscalerLoader:
         path = _resolve_model_file(latent_upscaler_checkpoint, "latent-upscaler checkpoint")
         component = _diffusers_config(path)
         if component is not None:
-            bank = lu_bank_conf_from_component(path.parent)
+            bank = _lu_bank_conf(path)  # Mickmumpitz change (Comfy Cloud): was lu_bank_conf_from_component(path.parent)
             entries = [entry for entry in bank.latent_upscaler.models if entry.target_scale == target_scale]
         else:
             entries = [entry for entry in _lu_entries_for(path) if str(entry.get("target_scale", "4x")) in ("2x", "4x")]

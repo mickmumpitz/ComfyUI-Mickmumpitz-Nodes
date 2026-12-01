@@ -1,0 +1,34 @@
+{
+  "scaling_factor": 0.910344004631042,
+  "spatial_factor": 16,
+  "temporal_factor": 4,
+  "vae_type": "video-kvae",
+  "in_channels": 3,
+  "out_channels": 3,
+  "z_channels": 64,
+  "ch": 128,
+  "ch_mult": [
+    0.125,
+    1,
+    2,
+    4,
+    8
+  ],
+  "decoder_ch": 256,
+  "decoder_ch_mult": [
+    0.0625,
+    1,
+    2,
+    4,
+    8
+  ],
+  "num_res_blocks": 2,
+  "resolution": 0,
+  "padding_mode": "zeros",
+  "temporal_compress_times": 4,
+  "temporal_compress_start_level": 1,
+  "norm_type": "rms_norm",
+  "double_z": true,
+  "downsample_version": 2,
+  "fix_pxs": true
+}

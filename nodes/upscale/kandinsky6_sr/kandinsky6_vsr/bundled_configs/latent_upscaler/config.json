@@ -1,0 +1,86 @@
+{
+  "models": [
+    {
+      "model": {
+        "architecture": "multi_scale",
+        "bare_stem": true,
+        "bottleneck_channels": null,
+        "depthwise": false,
+        "dims": 3,
+        "enable_x2_entry": false,
+        "expand_ratio": 1,
+        "gradient_checkpointing": false,
+        "grn": false,
+        "hidden_channels": 2048,
+        "in_channels": 64,
+        "input_skip": false,
+        "kernel_size": 3,
+        "layer_scale_init": null,
+        "loss_weight_2x": 0.0,
+        "loss_weight_4x": 1.0,
+        "modulated_norm": true,
+        "modulated_output_proj": true,
+        "num_mid_blocks": 3,
+        "num_post_blocks": 3,
+        "num_pre_blocks": 5,
+        "stage_channels": [
+          2048,
+          1024,
+          512
+        ],
+        "stochastic_depth_rate": 0.0,
+        "temporal_mix": false,
+        "temporal_padding": "replicate",
+        "upsample_mode": "pxs_v2",
+        "upsample_padding_mode": "zeros",
+        "upscale_factor": 4
+      },
+      "target_scale": "4x"
+    },
+    {
+      "model": {
+        "architecture": "multi_scale",
+        "bare_stem": true,
+        "bottleneck_channels": null,
+        "depthwise": false,
+        "dims": 3,
+        "enable_x2_entry": true,
+        "expand_ratio": 1,
+        "gradient_checkpointing": false,
+        "grn": false,
+        "hidden_channels": 2048,
+        "in_channels": 64,
+        "input_skip": false,
+        "kernel_size": 3,
+        "layer_scale_init": null,
+        "loss_weight_2x": 0.0,
+        "loss_weight_4x": 1.0,
+        "modulated_norm": true,
+        "modulated_output_proj": true,
+        "num_mid_blocks": 3,
+        "num_post_blocks": 3,
+        "num_pre_blocks": 5,
+        "stage_channels": [
+          2048,
+          1024,
+          512
+        ],
+        "stochastic_depth_rate": 0.0,
+        "temporal_mix": false,
+        "temporal_padding": "replicate",
+        "upsample_mode": "pxs_v2",
+        "upsample_padding_mode": "zeros",
+        "upscale_factor": 4,
+        "x2_adapter_blocks": 2,
+        "x2_adapter_sources": [
+          0,
+          4
+        ],
+        "x2_finisher": "pxs_residual",
+        "x2_tail_mode": "private_full"
+      },
+      "target_scale": "2x"
+    }
+  ],
+  "scaling_factor": 0.910344004631042
+}

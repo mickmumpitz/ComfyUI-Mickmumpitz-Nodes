@@ -26,6 +26,19 @@ below can be shared.
    upscaler loaders list `.../vae/` and `.../latent_upscaler/diffusion_pytorch_model.safetensors` by name, without
    opening `config.json` (on Comfy Cloud those lists came back empty), and both loaders accept a selected name in
    `VALIDATE_INPUTS`. The config is still read and checked when the model loads.
+
+   Single-file layout (1 Dec 2026, same marker): Comfy Cloud's editor only knows model files that sit directly in
+   a model folder, not in subfolders. So the KVAE and the latent upscaler can also be stored as one file each,
+   straight in `diffusion_models/`, under a name that starts with `kandinsky6` and contains `vae` or
+   `latent_upscaler` (e.g. `kandinsky6_vsr_vae.safetensors`, `kandinsky6_vsr_latent_upscaler.safetensors`). Their
+   `config.json` then comes from `kandinsky6_vsr/bundled_configs/` (unchanged copies of `vae/config.json` and
+   `latent_upscaler/config.json` from the released bundle). The DiT needs no config and loads under any name.
+   The bundle layout with subfolders keeps working as before.
+
+   Lists (same marker): both loaders show the files they recognize first, then every other model file of a fitting
+   type, like ComfyUI's own loaders. Comfy Cloud records each node's list while it builds the image, with one
+   placeholder per model folder that it later swaps for the real files; a filtered list dropped the placeholder
+   and stayed empty there. A wrong pick fails with a clear error when the model loads.
 2. `__init__.py` (this folder) replaces upstream's top-level `__init__.py`: same model registration, but node IDs
    get the `Mickmumpitz` prefix, names get "(Mickmumpitz)" and the category is `Mickmumpitz/Upscale/Kandinsky6 SR`.
 3. Not included: upstream's "Download models" button (`model_downloads.py`, `web/`), its example workflow, and
