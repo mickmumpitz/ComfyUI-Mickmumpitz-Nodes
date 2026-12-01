@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-mickmumpitz-nodes"
 description = "A collection of custom nodes for ComfyUI by Mickmumpitz"
-version = "1.6.1"
+version = "1.7.0"
 license = {file = "LICENSE"}
 dependencies = ["numpy>=1.21.0", "Pillow>=9.0.0", "opencv-python>=4.5.0", "ultralytics>=8.0.0", "av", "safetensors>=0.8.0", "einops>=0.8.0", "huggingface-hub>=0.36.0", "loguru>=0.7.0", "omegaconf>=2.3.0", "pydantic>=2.11.0", "pyyaml>=6.0.2"]
 
