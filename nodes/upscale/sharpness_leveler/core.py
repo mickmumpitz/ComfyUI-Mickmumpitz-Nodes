@@ -29,7 +29,8 @@ def level(get, n, put, k=1.0, mode="both", tw=3, S=STRENGTH_PX, bands=BANDS, gmi
     k: size scale (longest side / 3840). mode "down": only turns detail down; "both": also lifts soft pictures.
     Two passes over the clip, one picture in memory at a time (plus a small 1/8-size strength map per picture)."""
     H, W = get(0).shape
-    small = lambda e: cv2.resize(e, (W // ds, H // ds), interpolation=cv2.INTER_AREA)
+    def small(e):
+        return cv2.resize(e, (W // ds, H // ds), interpolation=cv2.INTER_AREA)
 
     def split(y):
         out = []
@@ -42,10 +43,12 @@ def level(get, n, put, k=1.0, mode="both", tw=3, S=STRENGTH_PX, bands=BANDS, gmi
     for t in range(n):
         for b, d in enumerate(split(get(t))):
             E[b, t] = np.sqrt(np.maximum(small(_blur(d * d, S * k)), 0))
-        if progress: progress(t + 1, 2 * n)
+        if progress:
+            progress(t + 1, 2 * n)
     for t in range(n):
         lo, hi = max(0, t - tw), min(n, t + tw + 1)
-        y0 = get(t); y = y0.copy()
+        y0 = get(t)
+        y = y0.copy()
         for b, d in enumerate(split(y0)):
             T = np.median(E[b, lo:hi], axis=0) if q == 0.5 else np.quantile(E[b, lo:hi], q, axis=0)
             g = (T + 1e-5) / (E[b, t] + 1e-5)
@@ -53,4 +56,5 @@ def level(get, n, put, k=1.0, mode="both", tw=3, S=STRENGTH_PX, bands=BANDS, gmi
             g = cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)
             y += (g - 1) * d
         put(t, y)
-        if progress: progress(n + t + 1, 2 * n)
+        if progress:
+            progress(n + t + 1, 2 * n)
