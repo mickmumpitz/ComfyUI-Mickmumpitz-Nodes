@@ -21,6 +21,11 @@ below can be shared.
 
    With the defaults the node decodes exactly as the original. Smaller segments or more strips lower the memory
    peak of the decode on long or large clips.
+
+   Also in `nodes.py` (1 Dec 2026, for Comfy Cloud, marked `Mickmumpitz change (Comfy Cloud)`): the KVAE and latent
+   upscaler loaders list `.../vae/` and `.../latent_upscaler/diffusion_pytorch_model.safetensors` by name, without
+   opening `config.json` (on Comfy Cloud those lists came back empty), and both loaders accept a selected name in
+   `VALIDATE_INPUTS`. The config is still read and checked when the model loads.
 2. `__init__.py` (this folder) replaces upstream's top-level `__init__.py`: same model registration, but node IDs
    get the `Mickmumpitz` prefix, names get "(Mickmumpitz)" and the category is `Mickmumpitz/Upscale/Kandinsky6 SR`.
 3. Not included: upstream's "Download models" button (`model_downloads.py`, `web/`), its example workflow, and

@@ -136,11 +136,26 @@ def _lu_entries_for(checkpoint):
     ]
 
 
+def _bundle_component(name, component):
+    """Mickmumpitz change (Comfy Cloud): True for ``.../<component>/diffusion_pytorch_model.*`` by name alone.
+
+    On Comfy Cloud the server that builds the node lists cannot open the model files, so a list that reads
+    config.json comes back empty there. The Diffusers bundle layout is known, so its files are listed by name;
+    the config is still read, and checked, when the model loads."""
+    path = Path(name.replace("\\", "/"))
+    return path.parent.name == component and path.name == COMPONENT_WEIGHTS
+
+
 def _list_kvae_checkpoints():
     names = []
     for name in _model_files():
+        if Path(name).suffix.lower() not in _KVAE_SUFFIXES:
+            continue
+        if _bundle_component(name, "vae"):  # Mickmumpitz change (Comfy Cloud)
+            names.append(name)
+            continue
         path = _full_model_path(name)
-        if Path(name).suffix.lower() not in _KVAE_SUFFIXES or path is None:
+        if path is None:
             continue
         try:
             config = _diffusers_config(path)
@@ -154,8 +169,13 @@ def _list_kvae_checkpoints():
 def _list_latent_upscaler_checkpoints():
     names = []
     for name in _model_files():
+        if Path(name).suffix.lower() not in _LU_SUFFIXES:
+            continue
+        if _bundle_component(name, "latent_upscaler"):  # Mickmumpitz change (Comfy Cloud)
+            names.append(name)
+            continue
         path = _full_model_path(name)
-        if Path(name).suffix.lower() not in _LU_SUFFIXES or path is None:
+        if path is None:
             continue
         try:
             config = _diffusers_config(path)
@@ -228,6 +248,12 @@ class Kandinsky6SRVAELoader:
     FUNCTION = "load_vae"
     CATEGORY = CATEGORY
 
+    @classmethod
+    def VALIDATE_INPUTS(cls, kvae_checkpoint):  # noqa: N802 - Mickmumpitz change (Comfy Cloud)
+        # Accept a name the list could not show (Comfy Cloud's list server lacks the files); load_vae
+        # still raises a clear error if the file is not on the machine that runs the job.
+        return True if kvae_checkpoint else "No Kandinsky6 SR KVAE checkpoint was selected."
+
     def load_vae(self, kvae_checkpoint):
         path = _resolve_model_file(kvae_checkpoint, "KVAE checkpoint")
         from omegaconf import OmegaConf  # noqa: PLC0415 - imported with the codec
@@ -291,6 +317,11 @@ class Kandinsky6LatentUpscalerLoader:
     RETURN_NAMES = ("latent_upscaler",)
     FUNCTION = "load_latent_upscaler"
     CATEGORY = CATEGORY
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, latent_upscaler_checkpoint):  # noqa: N802 - Mickmumpitz change (Comfy Cloud)
+        # See Kandinsky6SRVAELoader.VALIDATE_INPUTS.
+        return True if latent_upscaler_checkpoint else "No Kandinsky6 SR latent-upscaler checkpoint was selected."
 
     def load_latent_upscaler(self, latent_upscaler_checkpoint, target_scale="2x"):
         from omegaconf import OmegaConf  # noqa: PLC0415 - imported with the codec
