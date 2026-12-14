@@ -1,0 +1,11 @@
+{
+  "_class_name": "PiflowScheduler",
+  "_diffusers_version": "0.41.0.dev0",
+  "eps": 1e-06,
+  "final_step_size_scale": 0.5,
+  "n_grid": 10,
+  "nfe": 2,
+  "num_policy_substeps": 128,
+  "num_train_timesteps": 1000,
+  "shift": 5.0
+}

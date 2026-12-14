@@ -87,12 +87,18 @@ Kandinsky 6 SR (ComfyUI nodes)
 by kandinskylab
 https://github.com/kandinskylab/kandinsky-video-sr
 (formerly kandinsky-6-sr; folder comfyui/, commit
+45594943c2929538392ca3bf6272621b6dc7740c; until 1.7.0 commit
 b15e2aac526519c51f59dfec2b848355bb8902de)
 
 nodes/upscale/kandinsky6_sr/kandinsky6_vsr/ is a copy of upstream
 comfyui/kandinsky6_vsr/. Modified: kandinsky6_vsr/nodes.py (optional KVAE
-decode inputs, marked "LOCAL PATCH"). New: nodes/upscale/kandinsky6_sr/
-__init__.py and README.md (they list all changes). It is distributed under
+decode inputs, marked "LOCAL PATCH"; Comfy Cloud loader lists; per-version
+frame cap), kandinsky6_vsr/bundle_sampling.py and kandinsky6_vsr/register.py
+(settings per Kandinsky 6 VSR 1.0 / 2.0 node), runtime/pipeline/
+diffusers_bundle.py (single-file layout). New: nodes/upscale/kandinsky6_sr/
+__init__.py, versions.py and README.md (they list all changes), and
+versions/v1_0, versions/v2_0 (unchanged copies of the released
+transformer/config.json and scheduler/scheduler_config.json of each model). It is distributed under
 the Apache License 2.0, not under this project's MIT licence. The full
 licence text is in nodes/upscale/kandinsky6_sr/LICENSE (and
 kandinsky6_vsr/runtime/LICENSE). Upstream ships no NOTICE file.

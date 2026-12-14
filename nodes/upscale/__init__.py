@@ -9,7 +9,7 @@ Groups
 * Detail Stabilizer  : steadies fine detail that flickers after AI upscaling (our own code, OpenCV flow, no model)
 * Sharpness Leveler  : evens out frame-to-frame sharpness pulsing, frames never mixed (our own code, no model)
 * Open-H3 IC         : port of NVlabs/Sana Open-H3-Regenerate-2K-IC to ComfyUI's MiniMax-H3 model (Apache-2.0)
-* Kandinsky6 SR      : kandinskylab Kandinsky 6 video super-resolution (Apache-2.0) with optional decode splitting
+* Kandinsky 6 VSR    : kandinskylab Kandinsky 6 video super-resolution 1.0 and 2.0 (Apache-2.0), decode splitting
 
 All nodes live under the `Mickmumpitz/Upscale` category and their IDs start with `Mickmumpitz`, so they do not
 collide with the stand-alone packs (ComfyUI-DetailStabilizer, ComfyUI-OpenH3-IC, kandinsky6-sr).

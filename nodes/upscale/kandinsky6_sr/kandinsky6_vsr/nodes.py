@@ -44,7 +44,9 @@ from .runtime.pipeline.source_padding import SourcePadding, source_padding
 from .runtime.pipeline.tile_grid import compute_tile_grid_even
 from .runtime.pipeline.upscale_utils import pre_upscale_video, resolve_scale_request
 from .runtime.pipeline.video_io import clip_to_aligned_frames, resample_to_target_fps
+from .runtime.constants import MAX_NUM_FRAMES  # Mickmumpitz change (versioned nodes)
 from .sr_contract import ATTENTION_CONFIG, DIT_CONFIG, RESOLUTIONS, RUN_DEFAULTS, SR_COMMON, TARGET_RESOLUTIONS, VAE
+from .supported_model import is_sr_model
 
 SR_MODEL_DIR = os.path.join(folder_paths.models_dir, "kandinsky6", "sr")
 SR_MODEL_FOLDER = "kandinsky6_sr"
@@ -699,10 +701,11 @@ class Kandinsky6VSRUpscale:
 
     RETURN_TYPES = ("IMAGE", "FLOAT", "AUDIO")
     RETURN_NAMES = ("images", "frame_rate", "audio")
+    MAX_NUM_FRAMES = MAX_NUM_FRAMES  # Mickmumpitz change (versioned nodes): overridden per version
     FUNCTION = "upscale"
     CATEGORY = CATEGORY
     DESCRIPTION = (
-        "Upscale video by x2, x2.25 or x4. Frames are aligned to the model's 121-frame budget at up to "
+        "Upscale video by x2, x2.25 or x4. Frames are aligned to the model's 361-frame (15 s) budget at up to "
         "24 fps; the audio is trimmed to the output duration."
     )
 
@@ -727,14 +730,15 @@ class Kandinsky6VSRUpscale:
     ):
         if scale not in _SCALES:
             raise ValueError(f"Unknown SR scale {scale!r}.")
-        if not hasattr(sr_model.model.diffusion_model, "n_grid"):
+        if not is_sr_model(sr_model):
             raise ValueError("sr_model is not a Kandinsky6 SR diffusion model.")
 
         sr_model = sr_model.clone()
         sr_model.model_options["transformer_options"]["k6_vsr_disable_nabla"] = not use_nabla
 
         video, fps = resample_to_target_fps(comfy_images_to_tchw_uint8(images), frame_rate)
-        video = clip_to_aligned_frames(video)
+        # Mickmumpitz change (versioned nodes): the frame cap is per version (1.0: 121, 2.0: 361).
+        video = clip_to_aligned_frames(video, self.MAX_NUM_FRAMES)
         tiling_scale, pre_upscale = resolve_scale_request(_SCALES[scale])
         if pre_upscale != 1.0:
             video = pre_upscale_video(video, pre_upscale, SPATIAL_FACTOR)
