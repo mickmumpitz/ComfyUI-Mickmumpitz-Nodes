@@ -41,6 +41,10 @@ load its own model does it need `ultralytics` (`pip install ultralytics`) plus a
 model such as `face_yolov8m.pt` in `ComfyUI/models/ultralytics/bbox/`. Neither is
 required for the pack to load.
 
+Triton-based nodes (for example ComfyUI-ReCaVSR) need a C compiler the first time they run. On a Linux
+machine without gcc or clang (such as Comfy Cloud), `pip install ziglang`: this pack then points Triton at
+`zig cc` by itself (`cloud_cc.py`). Nothing changes on machines that have a compiler, and on Windows.
+
 ## License
 
 MIT License
