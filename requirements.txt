@@ -12,3 +12,5 @@ loguru>=0.7.0
 omegaconf>=2.3.0
 pydantic>=2.11.0
 pyyaml>=6.0.2
+# Comfy Cloud: C compiler for Triton (ReCaVSR) on images without gcc, see cloud_cc.py
+ziglang==0.17.1; sys_platform == "linux"

@@ -12,6 +12,7 @@ latent and decode it, then blend the tiles with a Hann window.
 """
 
 import contextlib
+import logging
 import os
 from pathlib import Path
 
@@ -53,6 +54,7 @@ SR_MODEL_FOLDER = "kandinsky6_sr"
 folder_paths.add_model_folder_path(SR_MODEL_FOLDER, SR_MODEL_DIR)
 
 CATEGORY = "Kandinsky6 SR"
+LOG = logging.getLogger("Kandinsky6SR")  # Mickmumpitz change (Comfy Cloud): decode progress lines
 SPATIAL_FACTOR = int(VAE["spatial_factor"])
 TEMPORAL_FACTOR = int(VAE["temporal_factor"])
 VISUAL_SIZE = int(SR_COMMON["visual_size"])
@@ -511,6 +513,7 @@ class _SRRun:
         self.memory, self.progress = memory, progress
         self.device = sr_model.load_device
         self.decode_settings = (0, 1, 4)  # LOCAL PATCH: (segment_frames, spatial_splits, spatial_overlap)
+        self.decoded, self.decode_pieces = 0, 0  # Mickmumpitz change (Comfy Cloud): decode progress
 
     def _load(self, patcher, stage):
         mm.load_models_gpu([patcher], memory_required=self.memory[stage])
@@ -569,8 +572,15 @@ class _SRRun:
             def decode_all(z):
                 out = []
                 for index in range(batch):
+                    mm.throw_exception_if_processing_interrupted()
                     zi = cast_to_module_dtype(vae, z[index : index + 1])
                     out.append(denormalize_to_uint8(vae, vae.decode(zi, split_list).sample))
+                    # Mickmumpitz change (Comfy Cloud): one progress step and one log line per decoded piece. Comfy
+                    # Cloud stops a job whose node reports no step and writes no log for 10 minutes, and a big
+                    # 4x decode on a slower GPU can take that long.
+                    self.decoded += 1
+                    LOG.info("KVAE decode: piece %d of %d done", self.decoded, self.decode_pieces)
+                    self.progress(1)
                 return torch.cat(out, dim=0)
 
             if splits <= 1:
@@ -775,7 +785,9 @@ class Kandinsky6VSRUpscale:
             ]
             prepare = run.encode_tiles
 
-        bar.total = len(tile_inputs) * sampling.steps_per_tile(sr_model, steps)
+        # Mickmumpitz change (Comfy Cloud): the decode counts too, one step per tile and vertical strip.
+        run.decode_pieces = len(tile_inputs) * max(1, int(decode_spatial_splits))
+        bar.total = len(tile_inputs) * sampling.steps_per_tile(sr_model, steps) + run.decode_pieces
         outputs = run.tiles(tile_inputs, prepare, seed=seed, num_steps=steps, tiles_batch_size=tiles_batch_size)
         frames_out = stitch_tiles_hanning(outputs, pixel_grid, height, width, scale=tiling_scale)
         frames_out = padding.crop(frames_out.clamp(0, 255).to(torch.uint8), tiling_scale)
