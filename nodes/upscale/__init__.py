@@ -8,6 +8,7 @@ Groups
 ------
 * Detail Stabilizer  : steadies fine detail that flickers after AI upscaling (our own code, OpenCV flow, no model)
 * Sharpness Leveler  : evens out frame-to-frame sharpness pulsing, frames never mixed (our own code, no model)
+* Detail Split       : Lanczos shapes and colour + an upscaler's fine detail (Mick's detail split, no model)
 * Open-H3 IC         : port of NVlabs/Sana Open-H3-Regenerate-2K-IC to ComfyUI's MiniMax-H3 model (Apache-2.0)
 * Kandinsky 6 VSR    : kandinskylab Kandinsky 6 video super-resolution 1.0 and 2.0 (Apache-2.0), decode splitting
 
@@ -21,7 +22,7 @@ MiniMax-H3, or a missing Python package), only that group is skipped and the res
 import importlib
 import logging
 
-_GROUPS = ("detail_stabilizer", "sharpness_leveler", "openh3_ic", "kandinsky6_sr")
+_GROUPS = ("detail_stabilizer", "sharpness_leveler", "detail_split", "openh3_ic", "kandinsky6_sr")
 
 NODE_CLASS_MAPPINGS = {}
 NODE_DISPLAY_NAME_MAPPINGS = {}
