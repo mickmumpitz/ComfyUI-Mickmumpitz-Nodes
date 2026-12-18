@@ -1,0 +1,21 @@
+This folder (nodes/upscale/kandinsky6_any_length, imported from the stand-alone pack ComfyUI-H3R-Looks) is MIT licensed like the
+rest of ComfyUI-Mickmumpitz-Nodes, except for the parts of k6_decode_split.py named below.
+
+k6_decode_split.py contains code from Kandinsky 6 SR by kandinskylab, https://github.com/kandinskylab/kandinsky-6-sr
+(now kandinskylab/kandinsky-video-sr), commit b15e2aac526519c51f59dfec2b848355bb8902de. Copyright (c) 2026 kandinskylab.
+
+1. The tiles step made by _make_tiles: ported from the ComfyUI node pack in that repository (comfyui/kandinsky6_vsr/nodes.py,
+   method _SRRun.tiles, as published on the ComfyUI registry as kandinsky6-sr 0.1.2). The node pack is licensed under the
+   Apache License, Version 2.0; a copy of the licence is in LICENSE-Apache-2.0.txt in this folder (a byte copy of the node
+   pack's own LICENSE). MODIFIED: the decoded tiles are kept 8-bit (the .float() conversion is removed), and the upstream
+   module's names are called through the installed module.
+
+2. The decode helpers, from the repository's standalone pipeline, which is under the repository's root licence, MIT
+   (a copy is in LICENSE-MIT-kandinskylab.txt):
+   - _spatial_decode_spans and _blend_spatial_decode: ported from src/kandinsky_sr/core/algo/tiling_utils.py
+     (spatial_decode_spans, blend_spatial_decode). MODIFIED slightly: error wording, and the explicit parts/spans length
+     check is left to zip(strict=True).
+   - _decode_split_list: adapted from the default time split in CachedCausalVAE.decode,
+     src/kandinsky_sr/core/components/video_kvae/cached_model.py. MODIFIED: the segment length is a parameter (upstream:
+     16 pixel frames), the result is in pixel frames (upstream: latent frames), and the segment is at least 1.
+   They are called from a decode written for this pack.
