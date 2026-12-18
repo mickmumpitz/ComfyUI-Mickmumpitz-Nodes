@@ -17,6 +17,13 @@ Nodes
 * Pano Roll Horizontal       : roll a pano by any fraction of its width (seam to centre and back)
 * Pano Seam Mask             : centred seam-strip mask with in-strip feather, from width/height
 
+H3R 360 (location360.py, from the stand-alone ComfyUI-H3R-Location360 pack; IDs keep the `H3R360` prefix so saved
+workflows keep loading; CPU only, maths in erp360_core.py):
+
+* H3R 360 Leftover Green Check : % of #00ff00 fill left in a generated pano -> ok / try another seed
+* H3R 360 Camera View          : true rectilinear (pinhole) view out of a pano: yaw, focal length in mm, lens shift
+* H3R 360 Wrap Pad / Wrap Crop : wrap the left/right seam into a margin for an upscaler, cut it off afterwards
+
 All nodes live under the `Mickmumpitz/Panorama` category.
 
 NOTE: the display titles below are intentionally neutral placeholders -- edit them freely.
@@ -33,6 +40,8 @@ from .nodes import (
     PanoRollHorizontal,
     PanoSeamMask,
 )
+from .location360 import NODE_CLASS_MAPPINGS as LOCATION360_MAPPINGS
+from .location360 import NODE_DISPLAY_NAME_MAPPINGS as LOCATION360_DISPLAY_MAPPINGS
 
 NODE_CLASS_MAPPINGS = {
     "MickmumpitzPanoWarp": PerspToErpWarp,
@@ -44,6 +53,7 @@ NODE_CLASS_MAPPINGS = {
     "MickmumpitzPanoKrea2Reference": Krea2FullResReference,
     "MickmumpitzPanoRollHorizontal": PanoRollHorizontal,
     "MickmumpitzPanoSeamMask": PanoSeamMask,
+    **LOCATION360_MAPPINGS,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -56,6 +66,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "MickmumpitzPanoKrea2Reference": "Krea2 Full-Res Reference",
     "MickmumpitzPanoRollHorizontal": "Pano Roll Horizontal",
     "MickmumpitzPanoSeamMask": "Pano Seam Mask",
+    **LOCATION360_DISPLAY_MAPPINGS,
 }
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
