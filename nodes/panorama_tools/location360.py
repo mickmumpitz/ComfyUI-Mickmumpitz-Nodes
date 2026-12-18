@@ -158,12 +158,18 @@ class H3R360WrapCrop:
 
 
 NODE_CLASS_MAPPINGS = {
+    # Kept for workflows saved with the stand-alone pack (H3R-360). Same job as MickmumpitzPanoWarp (fill #00ff00) and
+    # MickmumpitzPanoHarmonizeBoundary, with the stand-alone pack's inputs and outputs.
+    "H3R360CanvasFromPhoto": H3R360CanvasFromPhoto,
+    "H3R360Harmonize": H3R360Harmonize,
     "H3R360GreenCheck": H3R360GreenCheck,
     "H3R360View": H3R360View,
     "H3R360WrapPad": H3R360WrapPad,
     "H3R360WrapCrop": H3R360WrapCrop,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
+    "H3R360CanvasFromPhoto": "H3R 360 · Canvas from Photo",
+    "H3R360Harmonize": "H3R 360 · Harmonize Boundary",
     "H3R360GreenCheck": "H3R 360 · Leftover Green Check",
     "H3R360View": "H3R 360 · Camera View (rectilinear)",
     "H3R360WrapPad": "H3R 360 · Wrap Pad (for upscalers)",

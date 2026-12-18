@@ -23,6 +23,9 @@ workflows keep loading; CPU only, maths in erp360_core.py):
 * H3R 360 Leftover Green Check : % of #00ff00 fill left in a generated pano -> ok / try another seed
 * H3R 360 Camera View          : true rectilinear (pinhole) view out of a pano: yaw, focal length in mm, lens shift
 * H3R 360 Wrap Pad / Wrap Crop : wrap the left/right seam into a margin for an upscaler, cut it off afterwards
+* H3R 360 Canvas from Photo    : photo -> 2:1 canvas, the rest #00ff00. For saved H3R-360 workflows; same job as
+                                 Perspective to Pano Warp with fill_color #00ff00 (known_mask = inverted inpaint_mask)
+* H3R 360 Harmonize Boundary   : for saved H3R-360 workflows; same job as Harmonize Boundary (mask inverted, 8-bit)
 
 All nodes live under the `Mickmumpitz/Panorama` category.
 

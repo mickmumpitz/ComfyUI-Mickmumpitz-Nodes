@@ -40,6 +40,13 @@ Model files are not included; see `../kandinsky6_sr/README.md`.
   `LICENSE-MIT-kandinskylab.txt`.
 - `k6_probe.py`: memory log lines, off unless the environment variable `H3R_K6_PROBE=1` is set.
 
-`nodes.py` also holds `H3RDetailSplit` and `H3RDetailStabilizer` of the stand-alone pack. This pack already has
-**Detail Split** (`MickmumpitzDetailSplit`) and **Detail Stabilizer** (`MickmumpitzDetailStabilizer`); use those in
-new workflows.
+## Kept for saved workflows: H3R Detail Split, H3R Detail Stabilizer
+
+`nodes.py` also registers `H3RDetailSplit` and `H3RDetailStabilizer` of the stand-alone pack, with their old inputs,
+so workflows and agents made for that pack keep running. This pack already has **Detail Split**
+(`MickmumpitzDetailSplit`) and **Detail Stabilizer** (`MickmumpitzDetailStabilizer`); use those in new workflows.
+
+| | H3R node | This pack's node |
+|---|---|---|
+| Detail split | `H3RDetailSplit`: inputs `upscaled`, `original`, `detail`, `sigma`, `brightness_only` (on / off). On the CPU, one frame at a time; Lanczos by ffmpeg (OpenCV without ffmpeg). `sigma` below 1 gives plain Lanczos. Straight after H3R Kandinsky 6 Upscale (any length) it works inside that node's output, without a second full-length copy | `MickmumpitzDetailSplit`: inputs `upscaled`, `source`, `sigma`, `detail`, `brightness_only` (0 to 1), `mid_band`, `smooth`, `frames_per_step`. On the GPU, ComfyUI's Lanczos, works with `sigma` below 1 |
+| Detail stabilizer | `H3RDetailStabilizer`: runs `MickmumpitzDetailStabilizer` at that node's defaults; only `strength` and `guide` are passed on, the other inputs are ignored. Output `trust` = that node's `protection_map` | `MickmumpitzDetailStabilizer`: all settings |

@@ -344,5 +344,9 @@ class H3RDetailStabilizer:
         return (out, trust)
 
 
-NODE_CLASS_MAPPINGS = {"H3RKandinsky6AnyLength": H3RKandinsky6AnyLength}
-NODE_DISPLAY_NAME_MAPPINGS = {"H3RKandinsky6AnyLength": "H3R Kandinsky 6 Upscale (any length)"}
+# H3RDetailSplit and H3RDetailStabilizer are kept for workflows and agents made for the stand-alone pack. New workflows: use
+# MickmumpitzDetailSplit and MickmumpitzDetailStabilizer (H3RDetailStabilizer runs MickmumpitzDetailStabilizer when it is loaded).
+NODE_CLASS_MAPPINGS = {"H3RKandinsky6AnyLength": H3RKandinsky6AnyLength, "H3RDetailSplit": H3RDetailSplit,
+                       "H3RDetailStabilizer": H3RDetailStabilizer}
+NODE_DISPLAY_NAME_MAPPINGS = {"H3RKandinsky6AnyLength": "H3R Kandinsky 6 Upscale (any length)", "H3RDetailSplit": "H3R Detail Split",
+                              "H3RDetailStabilizer": "H3R Detail Stabilizer"}
