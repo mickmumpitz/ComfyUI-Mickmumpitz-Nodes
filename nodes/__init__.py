@@ -81,6 +81,9 @@ from .comp import NODE_DISPLAY_NAME_MAPPINGS as COMP_DISPLAY_MAPPINGS
 # Grouped subpackage: Upscale (Detail Stabilizer, Open-H3 IC, Kandinsky6 SR); each group loads on its own.
 from .upscale import NODE_CLASS_MAPPINGS as UPSCALE_MAPPINGS
 from .upscale import NODE_DISPLAY_NAME_MAPPINGS as UPSCALE_DISPLAY_MAPPINGS
+# Grouped subpackage: Looks (H3R Look / Glow / Color: phone, VHS, cinema looks, glow, colour grading; CPU, no model).
+from .looks import NODE_CLASS_MAPPINGS as LOOKS_MAPPINGS
+from .looks import NODE_DISPLAY_NAME_MAPPINGS as LOOKS_DISPLAY_MAPPINGS
 
 NODE_CLASS_MAPPINGS = {
     # **PREVIEW_BRIDGE_MAPPINGS,
@@ -120,6 +123,7 @@ NODE_CLASS_MAPPINGS = {
     **ADD_BLANK_FRAMES_MAPPINGS,
     **COMP_MAPPINGS,
     **UPSCALE_MAPPINGS,
+    **LOOKS_MAPPINGS,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -160,4 +164,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     **ADD_BLANK_FRAMES_DISPLAY_MAPPINGS,
     **COMP_DISPLAY_MAPPINGS,
     **UPSCALE_DISPLAY_MAPPINGS,
+    **LOOKS_DISPLAY_MAPPINGS,
 }
