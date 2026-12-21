@@ -16,7 +16,6 @@ file it follows. Needs a ComfyUI with MiniMax-H3 (Ref2VA) support.
 | `MickmumpitzOpenH3ICApplyAdapters` | HyperFlow + Sharp + IC LoRA | `hyperflow.py`, `sharp.py`, `lora.py` (needs the unpruned Ref2VA model) |
 | `MickmumpitzOpenH3ICSigmas` | Sigma Grid | `infer.sigmas_for`: `hf8`, `up3`, `up4` |
 | `MickmumpitzOpenH3ICComposeLatent` | Compose Target Latent (silent audio pinned) | `layout.py` |
-| `MickmumpitzOpenH3ICSaveVideo` | Save Video (official writer) | `media.write_video`: H.264 crf 12 with the draft's audio |
 | `MickmumpitzOpenH3ICRunLog` | Run Log | writes what the sampler did, for checking |
 
 The stand-alone `ComfyUI-OpenH3-IC` pack used the same IDs without the `Mickmumpitz` prefix.
@@ -28,7 +27,7 @@ The stand-alone `ComfyUI-OpenH3-IC` pack used the same IDs without the `Mickmump
 - In `models/loras/`: the LMS Sharp LoRA (`minimax_h3_lms_v1.0_r64.safetensors`) and, in `loras/open_h3_ic/`, the
   HyperFlow 8-step LoRA, the IC LoRA, `lms_curve.bin` and `silence_audio_124f.safetensors`
   (from the official `download.py` of the release).
-- `av` (PyAV) for reading drafts; ffmpeg on the PATH or `imageio-ffmpeg` for writing.
+- `av` (PyAV) for reading drafts.
 
 Use the `euler` sampler with CFG 1; the HyperFlow steps are made for it.
 

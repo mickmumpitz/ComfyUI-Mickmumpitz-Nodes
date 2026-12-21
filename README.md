@@ -45,7 +45,7 @@ required for the pack to load.
 
 ## File paths
 
-Nodes that take a typed-in path (Image Batch Loader, Text Batch Loader, Open-H3 IC Load Draft / Save Video /
+Nodes that take a typed-in path (Image Batch Loader, Text Batch Loader, Open-H3 IC Load Draft /
 Run Log) only read from the ComfyUI `input`, `output` and `temp` folders and only write to `output` and `temp`.
 A relative path is taken from `input` (reading) or `output` (writing). To use another folder, create
 `allowed_paths.txt` in the root of this pack and put one folder per line. Detection models (`.pt`) are loaded

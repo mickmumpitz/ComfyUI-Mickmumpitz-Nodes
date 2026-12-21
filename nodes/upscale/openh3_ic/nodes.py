@@ -17,10 +17,7 @@ import logging
 import math
 import os
 import re
-import shutil
-import subprocess
 
-import numpy as np
 import torch
 import torch.nn.functional as F
 from safetensors import safe_open
@@ -82,24 +79,6 @@ def read_draft(path, height, width):
         raise ValueError(f"{path}: {valid} frames at 24 fps; the model needs at least {MIN_REAL} (about 4.7 s)")
     out[valid:] = out[valid - 1]
     return out.clamp(0, 1), valid, fps
-
-
-def write_video(frames, path, audio_from=None, crf=12):
-    """media.write_video: uint8 [T, H, W, 3] -> H.264 at 24 fps with the first audio stream of `audio_from`."""
-    ffmpeg = shutil.which("ffmpeg")
-    if ffmpeg is None:
-        import imageio_ffmpeg
-        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    t, h, w, _ = frames.shape
-    cmd = [ffmpeg, "-nostdin", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "24",
-           "-i", "-"]
-    if audio_from:
-        # deviation from media.py: `-t` instead of `-shortest`, so a draft whose audio track is a little shorter
-        # than its video does not cost the result its last frame; the audio is still cut to the video
-        cmd += ["-i", str(audio_from), "-map", "0:v:0", "-map", "1:a:0?", "-c:a", "aac", "-b:a", "192k", "-t", f"{t / 24:.6f}"]
-    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-            str(path)]
-    subprocess.run(cmd, input=np.ascontiguousarray(frames).tobytes(), check=True)
 
 
 class OpenH3ICLoadDraft:
@@ -497,40 +476,6 @@ class OpenH3ICComposeLatent:
 # ---------------------------------------------------------------------------------------------------------------------
 # infer.py stage 4 (cut to the draft's length, keep the centre rows, H.264 crf 12 with the draft's audio)
 # ---------------------------------------------------------------------------------------------------------------------
-class OpenH3ICSaveVideo:
-    @classmethod
-    def INPUT_TYPES(cls):
-        return {"required": {
-            "images": ("IMAGE",),
-            "output_path": ("STRING", {"default": ""}),
-            "real_frames": ("INT", {"default": 124, "min": 1, "max": 100000}),
-            "keep_rows": ("INT", {"default": 0, "min": 0, "max": 8192, "tooltip": "0 keeps every row; 1080 for 1080p"}),
-            "crf": ("INT", {"default": 12, "min": 0, "max": 51}),
-        }, "optional": {"audio_from": ("STRING", {"default": "", "forceInput": True})}}
-
-    RETURN_TYPES = ("STRING",)
-    RETURN_NAMES = ("path",)
-    FUNCTION = "run"
-    OUTPUT_NODE = True
-    CATEGORY = "Mickmumpitz/Upscale/Open-H3 IC"
-
-    def run(self, images, output_path, real_frames, keep_rows, crf, audio_from=""):
-        output_path = writable_path(output_path)
-        if audio_from:
-            audio_from = readable_path(audio_from)
-        if os.path.exists(output_path):
-            raise FileExistsError(f"{output_path} exists; choose another name")
-        os.makedirs(os.path.dirname(output_path), exist_ok=True)
-        frames = images[:real_frames, ..., :3]
-        if keep_rows and keep_rows < frames.shape[1]:
-            top = (frames.shape[1] - keep_rows) // 2
-            frames = frames[:, top:top + keep_rows]
-        out = torch.cat([(frames[t:t + 8].clamp(0, 1) * 255).round().byte() for t in range(0, frames.shape[0], 8)]).cpu().numpy()
-        write_video(out, output_path, audio_from=audio_from or None, crf=crf)
-        LOG.info("wrote %s: %dx%d, %d frames", output_path, out.shape[2], out.shape[1], out.shape[0])
-        return {"ui": {"text": [output_path]}, "result": (output_path,)}
-
-
 class OpenH3ICRunLog:
     """Writes what the sampler really did (sigma, endpoint and timestep rows of every transformer call) next to the
     result; wire `after` to the sampler output so it runs once sampling is over."""
@@ -566,7 +511,6 @@ NODE_CLASS_MAPPINGS = {
     "MickmumpitzOpenH3ICApplyAdapters": OpenH3ICApplyAdapters,
     "MickmumpitzOpenH3ICSigmas": OpenH3ICSigmas,
     "MickmumpitzOpenH3ICComposeLatent": OpenH3ICComposeLatent,
-    "MickmumpitzOpenH3ICSaveVideo": OpenH3ICSaveVideo,
     "MickmumpitzOpenH3ICRunLog": OpenH3ICRunLog,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -575,6 +519,5 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "MickmumpitzOpenH3ICApplyAdapters": "Open-H3 IC · HyperFlow + Sharp + IC LoRA",
     "MickmumpitzOpenH3ICSigmas": "Open-H3 IC · Sigma Grid",
     "MickmumpitzOpenH3ICComposeLatent": "Open-H3 IC · Compose Target Latent (silent audio pinned)",
-    "MickmumpitzOpenH3ICSaveVideo": "Open-H3 IC · Save Video (official writer)",
     "MickmumpitzOpenH3ICRunLog": "Open-H3 IC · Run Log",
 }
