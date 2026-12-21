@@ -34,6 +34,8 @@ import comfy.patcher_extension
 import comfy.utils
 import folder_paths
 
+from ..._paths import readable_path, writable_path
+
 LOG = logging.getLogger("OpenH3IC")
 PREFIX = "diffusion_model."
 A, B = ".lora_A.weight", ".lora_B.weight"
@@ -117,6 +119,7 @@ class OpenH3ICLoadDraft:
     CATEGORY = "Mickmumpitz/Upscale/Open-H3 IC"
 
     def run(self, path, width, height):
+        path = readable_path(path)
         pixels, real, fps = read_draft(path, height, width)
         LOG.info("draft %s: %d real frames at 24 fps (source %.2f fps)", path, real, fps)
         return (pixels.permute(0, 2, 3, 1).contiguous(), real, path)
@@ -152,12 +155,7 @@ class OpenH3ICPrompt:
 def _lora_path(name):
     path = folder_paths.get_full_path("loras", name)
     if path is None:
-        for base in folder_paths.get_folder_paths("loras"):
-            if os.path.isfile(os.path.join(base, name)):
-                return os.path.join(base, name)
-        if os.path.isfile(name):
-            return name
-        raise FileNotFoundError(name)
+        raise FileNotFoundError(f"'{name}' was not found in the ComfyUI loras folder")
     return path
 
 
@@ -517,6 +515,9 @@ class OpenH3ICSaveVideo:
     CATEGORY = "Mickmumpitz/Upscale/Open-H3 IC"
 
     def run(self, images, output_path, real_frames, keep_rows, crf, audio_from=""):
+        output_path = writable_path(output_path)
+        if audio_from:
+            audio_from = readable_path(audio_from)
         if os.path.exists(output_path):
             raise FileExistsError(f"{output_path} exists; choose another name")
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
@@ -550,6 +551,7 @@ class OpenH3ICRunLog:
         runtime.calls = []
         shapes = [list(x.shape) for x in after["samples"].unbind()] if after["samples"].is_nested else [list(after["samples"].shape)]
         data = dict(adapters=json.loads(report), transformer_calls=calls, latent_shapes=shapes)
+        log_path = writable_path(log_path)
         os.makedirs(os.path.dirname(log_path), exist_ok=True)
         with open(log_path, "w") as f:
             json.dump(data, f, indent=1)

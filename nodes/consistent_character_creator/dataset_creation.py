@@ -18,6 +18,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import folder_paths
 
+from .._paths import readable_path
+
 
 # Resolutions exposed by AI Toolkit's UI (Datasets -> Resolutions).
 AI_TOOLKIT_RESOLUTIONS = [256, 512, 768, 1024, 1280, 1328, 1536, 2048]
@@ -433,6 +435,7 @@ class ImageBatchLoader:
     )
 
     def load_batch(self, image_dir, batch_size, start_from, mode):
+        image_dir = readable_path(image_dir)
         if not os.path.exists(image_dir) or not os.path.isdir(image_dir):
             raise ValueError(f"Directory '{image_dir}' does not exist.")
 
@@ -1013,6 +1016,7 @@ class TextBatchLoader:
     )
 
     def load_text_batch(self, folder_path, extension, max_files):
+        folder_path = readable_path(folder_path)
         if not os.path.isdir(folder_path):
             print(f"[DatasetCreation] Text Batch Loader: folder not found -> {folder_path}")
             return ([""], [""])

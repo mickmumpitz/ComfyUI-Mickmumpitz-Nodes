@@ -128,7 +128,7 @@ def resolve_lu_state_dict(
         state_dict = load_safetensors_state_dict(checkpoint_path, key_prefix=state_prefix)
         logger.info("Loaded latent upscaler safetensors weights from {} (prefix={!r})", checkpoint_path, state_prefix)
         return native_lu_state(state_dict)
-    ckpt = load(checkpoint_path, map_location="cpu", weights_only=False)
+    ckpt = load(checkpoint_path, map_location="cpu", weights_only=True)
     state_key = "ema" if use_ema else "model"
     logger.info("Loaded latent upscaler weights (key={!r}) from {}", state_key, checkpoint_path)
     return native_lu_state(ckpt[state_key])

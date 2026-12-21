@@ -35,7 +35,7 @@ def _load_distributed_checkpoint(
     config: CheckpointConfig | None = None,
     *,
     map_location: str | torch.device | None = None,
-    weights_only: bool = False,
+    weights_only: bool = True,
 ) -> list[dict[str, torch.Tensor]]:
     """Load all ``.pt`` shard files from a local checkpoint directory."""
     validate_local_path(path, "checkpoint path")
@@ -66,7 +66,7 @@ def load(
     path: str,
     map_location: str | torch.device | None = None,
     *,
-    weights_only: bool = False,
+    weights_only: bool = True,
 ) -> Any:
     """Load a PyTorch object from a local path."""
     validate_local_path(path, "checkpoint path")
@@ -84,7 +84,7 @@ def gather_distributed_model_state_dict(
     config: CheckpointConfig | None = None,
     *,
     map_location: str | torch.device | None = None,
-    weights_only: bool = False,
+    weights_only: bool = True,
 ) -> dict[str, torch.Tensor]:
     """Merge local sharded checkpoint files into one state dict."""
     state_dict_shards = _load_distributed_checkpoint(path, config, map_location=map_location, weights_only=weights_only)

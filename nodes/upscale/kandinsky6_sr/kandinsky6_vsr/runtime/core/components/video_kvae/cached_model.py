@@ -27,7 +27,7 @@ class CausalVAE(torch.nn.Module):
             self.init_from_ckpt(ckpt_path)
 
     def init_from_ckpt(self, path):
-        sd = torch.load(path, map_location="cpu")["state_dict"]
+        sd = torch.load(path, map_location="cpu", weights_only=True)["state_dict"]
 
         # Fix checkpoint if starting from new style
         replace_keys = dict()
@@ -97,7 +97,7 @@ class CachedCausalVAE(CausalVAE):
             # the new-style key naming.
             self.load_state_dict(safetensors_load_file(str(path)), strict=True)
             return
-        sd = torch.load(path, map_location="cpu")["state_dict"]
+        sd = torch.load(path, map_location="cpu", weights_only=True)["state_dict"]
 
         # Fix checkpoint if starting from new style
         replace_keys = dict()

@@ -50,3 +50,6 @@ Thumbs.db
 # To-Dos
 docs/
 _import/
+
+# Local folder allowlist (nodes/_paths.py)
+allowed_paths.txt

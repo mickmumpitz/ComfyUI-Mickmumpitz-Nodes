@@ -43,9 +43,13 @@ load its own model does it need `ultralytics` (`pip install ultralytics`) plus a
 model such as `face_yolov8m.pt` in `ComfyUI/models/ultralytics/bbox/`. Neither is
 required for the pack to load.
 
-Triton-based nodes (for example ComfyUI-ReCaVSR) need a C compiler the first time they run. On a Linux
-machine without gcc or clang (such as Comfy Cloud), `pip install ziglang`: this pack then points Triton at
-`zig cc` by itself (`cloud_cc.py`). Nothing changes on machines that have a compiler, and on Windows.
+## File paths
+
+Nodes that take a typed-in path (Image Batch Loader, Text Batch Loader, Open-H3 IC Load Draft / Save Video /
+Run Log) only read from the ComfyUI `input`, `output` and `temp` folders and only write to `output` and `temp`.
+A relative path is taken from `input` (reading) or `output` (writing). To use another folder, create
+`allowed_paths.txt` in the root of this pack and put one folder per line. Detection models (`.pt`) are loaded
+only from `ComfyUI/models/ultralytics/`.
 
 ## License
 

@@ -22,10 +22,11 @@ UltralyticsDetectorProvider node wired into `bbox_detector`. The face model
 ComfyUI/models/ultralytics/bbox/.
 """
 
-import os
 import torch
 import numpy as np
 from PIL import Image
+
+import folder_paths
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -35,23 +36,19 @@ _MODEL_CACHE = {}
 
 
 def _resolve_model(model_path: str) -> str:
-    """Accepts an absolute path OR a filename resolved via ComfyUI's folder_paths
-    against the ultralytics model folders."""
-    if os.path.isfile(model_path):
-        return model_path
-    try:
-        import folder_paths  # only available inside ComfyUI
-        for key in ("ultralytics_bbox", "ultralytics", "ultralytics_segm"):
-            try:
-                p = folder_paths.get_full_path(key, model_path)
-                if p and os.path.isfile(p):
-                    return p
-            except Exception:
-                pass
-    except Exception:
-        pass
-    # Fallback: hand the name to YOLO (it can also fetch official model names itself)
-    return model_path
+    """Resolves a filename against ComfyUI's ultralytics model folders. Only
+    files inside those folders are loaded: a .pt file runs code when opened."""
+    for key in ("ultralytics_bbox", "ultralytics", "ultralytics_segm"):
+        try:
+            p = folder_paths.get_full_path(key, model_path)
+        except ValueError:  # absolute path on another Windows drive
+            break
+        if p:
+            return p
+    raise FileNotFoundError(
+        f"'{model_path}' was not found in ComfyUI/models/ultralytics (bbox/ or segm/). "
+        "Place the model file there and enter its file name."
+    )
 
 
 def _load_yolo(model_path: str):

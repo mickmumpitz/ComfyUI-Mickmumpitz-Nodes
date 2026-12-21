@@ -18,6 +18,8 @@ from PIL import Image
 import folder_paths
 from server import PromptServer
 
+from ._paths import readable_path
+
 # Global state
 FRAME_BUFFERS = {}   # buffer_key -> tensor (B, H, W, C) on CPU
 FRAME_SIZES = {}     # buffer_key -> list of cumulative frame counts after each iteration
@@ -199,8 +201,8 @@ class IterVideoRouter:
             return (start_frames.to(device), num_start_frames)
 
         # Fallback: load single frame from disk
-        if previous_frame_path and os.path.isfile(previous_frame_path):
-            loaded = load_image_as_tensor(previous_frame_path)
+        if previous_frame_path and os.path.isfile(readable_path(previous_frame_path)):
+            loaded = load_image_as_tensor(readable_path(previous_frame_path))
             device = start_image.device if start_image is not None else loaded.device
             return (loaded.to(device), num_start_frames)
 

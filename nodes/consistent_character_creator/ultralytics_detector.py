@@ -195,11 +195,10 @@ SEG = namedtuple(
 _YOLO_CACHE = {}
 
 
-def _resolve_model_path(model_name: str) -> str:
-    """``bbox/face_yolov8m.pt`` -> absolute path via folder_paths, with a couple
-    of fallbacks. An absolute/existing path is returned as-is."""
-    if os.path.isfile(model_name):
-        return model_name
+def _resolve_model_path(model_name: str):
+    """``bbox/face_yolov8m.pt`` -> absolute path inside the ultralytics model
+    folders, or None. Only files inside those folders are loaded: a .pt file
+    runs code when opened."""
     if folder_paths is not None:
         # get_full_path joins the sub-path ("bbox/xxx.pt") onto the ultralytics root
         for key in ("ultralytics", "ultralytics_bbox", "ultralytics_segm"):
@@ -219,11 +218,15 @@ def _resolve_model_path(model_name: str) -> str:
                     return p
             except Exception:
                 pass
-    return model_name  # hand the raw name to YOLO (it can fetch known names)
+    return None
 
 
 def _load_yolo(model_name: str):
     resolved = _resolve_model_path(model_name)
+    if resolved is None:
+        raise FileNotFoundError(
+            f"'{model_name}' was not found in ComfyUI/models/ultralytics (bbox/ or segm/)."
+        )
     if resolved in _YOLO_CACHE:
         return _YOLO_CACHE[resolved]
     try:
@@ -500,7 +503,7 @@ class UltralyticsDetectorProvider:
         # If a default model is picked but not on disk yet (e.g. first run before
         # the background download finished), fetch it synchronously now so the
         # run can proceed instead of failing.
-        if not os.path.isfile(_resolve_model_path(model_name)):
+        if _resolve_model_path(model_name) is None:
             _ensure_default_models(background=False)
         model = _load_yolo(model_name)
         bbox = BBoxDetector(model)
