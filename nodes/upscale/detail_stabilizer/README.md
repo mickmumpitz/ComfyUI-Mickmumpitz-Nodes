@@ -32,17 +32,6 @@ ComfyUI-DetailStabilizer pack used the ID `DetailStabilizer`; workflows saved wi
 
 Outputs: `images` (the result) and `protection_map` (quarter size; white = the node kept that spot as it was).
 
-## Command line (no ComfyUI needed)
-
-```
-python stabilize_video.py IN.mp4 OUT.mp4 --guide DRAFT.mkv
-python stabilize_video.py IN.mp4 OUT.mp4 --radius 4 --strength 1 --detail-size 3 --protection 1 --debug MAP.mp4
-python measure.py --crop 700 200 800 700 --gt ORIGINAL.mp4 BEFORE.mp4 AFTER.mp4
-```
-
-`stabilize_video.py` keeps the audio of the input and never overwrites a file. `measure.py` prints sharpness and
-flicker numbers (explained at the top of the file). Both need ffmpeg on the PATH, torch, opencv-python and numpy.
-
 ## Memory and speed
 
 Frames go through the graphics card one at a time, so the card needs only about 3 GB at 1440p and about 6 GB at 4K.
@@ -52,8 +41,6 @@ Inside ComfyUI the whole clip sits in system RAM twice (input and output), as wi
 
 - `core.py` the method
 - `nodes.py`, `__init__.py` the ComfyUI node
-- `stabilize_video.py` command-line runner
-- `measure.py` before/after numbers
 
 ## Licences
 
