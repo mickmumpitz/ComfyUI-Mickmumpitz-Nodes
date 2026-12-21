@@ -1,72 +1,12 @@
 """
 Storyboard Grid: lays the shot images out as one storyboard sheet with a header,
 shot titles and a per-shot "Timeline: Frame <start>-<end>" caption. Fonts scale
-with the cell size and resolve a real TTF on Windows / Linux / macOS.
+with the cell size.
 """
 
-import os
 import torch
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-
-_FONT_CACHE = {}
-
-
-def _find_font_path(bold=False):
-    key = f"path_bold_{bold}"
-    if key in _FONT_CACHE:
-        return _FONT_CACHE[key]
-
-    candidates = []
-    if os.name == "nt":
-        windir = os.environ.get("WINDIR", "C:\\Windows")
-        candidates += [
-            os.path.join(windir, "Fonts", "arialbd.ttf" if bold else "arial.ttf"),
-            os.path.join(windir, "Fonts", "segoeuib.ttf" if bold else "segoeui.ttf"),
-            os.path.join(windir, "Fonts", "calibrib.ttf" if bold else "calibri.ttf"),
-        ]
-    elif os.uname().sysname == "Darwin" if hasattr(os, "uname") else False:
-        candidates += [
-            f"/Library/Fonts/Arial{' Bold' if bold else ''}.ttf",
-            f"/System/Library/Fonts/Supplemental/Arial{' Bold' if bold else ''}.ttf",
-        ]
-    else:
-        candidates += [
-            f"/usr/share/fonts/truetype/dejavu/DejaVuSans{'-Bold' if bold else ''}.ttf",
-            f"/usr/share/fonts/TTF/DejaVuSans{'-Bold' if bold else ''}.ttf",
-            f"/usr/share/fonts/truetype/liberation/LiberationSans{'-Bold' if bold else '-Regular'}.ttf",
-        ]
-
-    found = None
-    for c in candidates:
-        if os.path.isfile(c):
-            found = c
-            break
-
-    if found is None:
-        try:
-            import matplotlib.font_manager as fm
-            found = fm.findfont("DejaVu Sans" + (":bold" if bold else ""), fallback_to_default=True)
-        except Exception:
-            found = None
-
-    _FONT_CACHE[key] = found
-    return found
-
-
-def _load_font(size, bold=False):
-    path = _find_font_path(bold=bold)
-    if path:
-        try:
-            return ImageFont.truetype(path, size)
-        except Exception:
-            pass
-    # Last resort: fixed-size bitmap font. Newer Pillow (>=10.1) accepts a
-    # size kwarg here too, so try that before giving up on scaling entirely.
-    try:
-        return ImageFont.load_default(size=size)
-    except TypeError:
-        return ImageFont.load_default()
 
 
 def _tensor_to_pil(img_tensor):
@@ -161,9 +101,9 @@ class MickmumpitzStoryboardGrid:
         header_h = header_size + 36
         gap = cell_padding
 
-        font_header = _load_font(header_size, bold=True)
-        font_title = _load_font(title_size, bold=True)
-        font_caption = _load_font(caption_size, bold=False)
+        font_header = ImageFont.load_default(size=header_size)
+        font_title = ImageFont.load_default(size=title_size)
+        font_caption = ImageFont.load_default(size=caption_size)
 
         cell_outer_w = cell_width + frame_thickness * 2
         cell_outer_h = cell_height + frame_thickness * 2 + title_h + caption_h
