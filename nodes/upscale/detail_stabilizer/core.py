@@ -24,11 +24,17 @@ import torch.nn.functional as F
 DEFAULTS = dict(
     radius=4,             # neighbours on each side
     strength=1.0,         # 0 = off, 1 = full
-    detail_size=3.0,      # blur radius (sigma, in pixels at 1440p height) that separates coarse from fine
+    detail_size=3.0,      # blur radius (sigma, in pixels at 1440p) that separates coarse from fine
     protection=1.0,       # higher = falls back to the frame's own detail sooner
     keep_sharpness=1.0,   # 0 = plain average (softer), 1 = restore the original local contrast
-    flow_height=720,      # motion is measured at this picture height
+    flow_height=720,      # motion is measured at this picture size (see scale_by)
 )
+# scale_by: which side of the picture detail_size and flow_height refer to.
+#   "short_side" (used by the ComfyUI node and stabilize_video.py since 2026-12-07): the shorter side, so an upright
+#                clip (2160x3840) is treated exactly like the same clip lying down (3840x2160).
+#   "height"     (the default of stabilize(), the behaviour before 2026-12-07): the picture height. Kept as the
+#                default so older scripts that call core.stabilize directly (03_TOOLS/stabilizer_v01) give the same
+#                pictures as before. For landscape clips both are identical.
 
 _LUMA = (0.299, 0.587, 0.114)
 
@@ -122,7 +128,8 @@ class _Flow:
 
 @torch.no_grad()
 def stabilize(get_frame, n, put_frame, get_guide=None, radius=4, strength=1.0, detail_size=3.0, protection=1.0,
-              keep_sharpness=1.0, flow_height=720, device=None, put_debug=None, progress=None, workers=8):
+              keep_sharpness=1.0, flow_height=720, device=None, put_debug=None, progress=None, workers=8,
+              scale_by="height"):
     """Stabilize n frames.
 
     get_frame(i)  -> float tensor [H,W,3] in 0..1 (any device)
@@ -140,10 +147,15 @@ def stabilize(get_frame, n, put_frame, get_guide=None, radius=4, strength=1.0, d
 
     first = load(0)
     H, W = first.shape[-2:]
-    sigma = float(detail_size) * H / 1440.0
-    fh = int(min(H, max(64, flow_height)))
-    fw = int(round(W * fh / H / 2) * 2)
+    if scale_by not in ("height", "short_side"):
+        raise ValueError(f"scale_by must be 'height' or 'short_side', not {scale_by!r}")
+    S = min(H, W) if scale_by == "short_side" else H          # the side the settings refer to
+    sigma = float(detail_size) * S / 1440.0
+    fscale = min(1.0, max(64, flow_height) / S)
+    fh = int(round(H * fscale))
+    fw = int(round(W * fscale / 2) * 2)
     fscale = fh / H
+    fs = min(fh, fw) if scale_by == "short_side" else fh     # flow picture size the thresholds refer to
 
     if radius == 0 or strength <= 0 or n == 1:
         for i in range(n):
@@ -194,7 +206,7 @@ def stabilize(get_frame, n, put_frame, get_guide=None, radius=4, strength=1.0, d
 
     # thresholds: flow disagreement (pixels at flow size) and coarse mismatch (0..1 brightness)
     p = max(1e-3, float(protection))
-    tau_fb = 1.0 * (fh / 720.0) / p
+    tau_fb = 1.0 * (fs / 720.0) / p
     tau_ph = 0.045 / p
     t_sigma = max(0.5, radius / 1.5)
 
@@ -237,7 +249,7 @@ def stabilize(get_frame, n, put_frame, get_guide=None, radius=4, strength=1.0, d
             avg = acc / wsum
 
             if keep_sharpness > 0:
-                avg = _restore_crispness(f_t, avg, sigma, H, float(keep_sharpness))
+                avg = _restore_crispness(f_t, avg, sigma, S, float(keep_sharpness))
 
             out = (x + float(strength) * (avg - f_t)).clamp(0, 1)
             put_frame(t, out[0].permute(1, 2, 0))

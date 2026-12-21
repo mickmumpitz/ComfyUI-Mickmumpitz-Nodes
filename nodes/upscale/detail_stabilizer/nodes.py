@@ -20,9 +20,10 @@ class DetailStabilizer:
                 "strength": ("FLOAT", {"default": DEFAULTS["strength"], "min": 0.0, "max": 1.0, "step": 0.05,
                                        "tooltip": "0 = leave the video as it is, 1 = full stabilizing."}),
                 "detail_size": ("FLOAT", {"default": DEFAULTS["detail_size"], "min": 0.5, "max": 16.0, "step": 0.5,
-                                          "tooltip": "What counts as 'fine detail' (blur radius, scaled for a 1440p "
-                                                     "picture). Bigger also steadies larger blobs of texture, but "
-                                                     "risks touching real shapes."}),
+                                          "tooltip": "What counts as 'fine detail' (blur radius, scaled for a picture "
+                                                     "whose short side is 1440; upright clips need no other value). "
+                                                     "Bigger also steadies larger blobs of texture, but risks "
+                                                     "touching real shapes."}),
                 "protection": ("FLOAT", {"default": DEFAULTS["protection"], "min": 0.1, "max": 5.0, "step": 0.1,
                                          "tooltip": "How quickly the node gives up and keeps a frame's own detail "
                                                     "(fast motion, mouths, things appearing). Raise it if you see "
@@ -31,7 +32,8 @@ class DetailStabilizer:
                                              "tooltip": "Blending makes detail softer. 1 = bring it back to the "
                                                         "original crispness, 0 = leave it soft."}),
                 "motion_height": ("INT", {"default": DEFAULTS["flow_height"], "min": 240, "max": 2160, "step": 60,
-                                          "tooltip": "Picture height at which motion is measured. 720 is a good "
+                                          "tooltip": "Size of the picture's short side at which motion is measured "
+                                                     "(height for landscape, width for upright clips). 720 is a good "
                                                      "balance. Higher = more exact, slower."}),
             },
             "optional": {
@@ -77,7 +79,7 @@ class DetailStabilizer:
                   get_guide=(lambda i: guide[i, ..., :3]) if guide is not None else None,
                   put_debug=put_dbg, radius=radius, strength=strength, detail_size=detail_size,
                   protection=protection, keep_sharpness=keep_sharpness, flow_height=motion_height,
-                  device=device, progress=progress)
+                  device=device, progress=progress, scale_by="short_side")
         mm.soft_empty_cache()
         return (out, dbg)
 
