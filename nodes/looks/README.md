@@ -21,7 +21,7 @@ Nodes, in the folder `nodes/looks/`.
   has the nodes: two packs with the same node IDs must not be installed together.
 * The nodes appear under **Mickmumpitz/Looks** (was H3R/Looks).
 * Dependencies: `numpy` and `opencv-python`, both already in this pack's `requirements.txt`. No new dependency.
-* Optional ffmpeg for the codec stage, found in this order: the node's `ffmpeg_path` input, the env var
+* Optional ffmpeg for the codec stage, found in this order: the env var
   `H3R_LOOKS_FFMPEG`, the `imageio_ffmpeg` binary next to the Python, `imageio_ffmpeg.get_ffmpeg_exe()`, then `ffmpeg` on PATH.
 
 Smallest workflow: core nodes LoadVideo, GetVideoComponents, **H3R Look**, CreateVideo, SaveVideo. **Always wire the

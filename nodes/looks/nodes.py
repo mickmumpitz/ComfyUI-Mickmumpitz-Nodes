@@ -48,9 +48,9 @@ def _audio(audio, mode, amount, seed):
     return {"waveform": torch.from_numpy(out.astype(np.float32)), "sample_rate": sr}
 
 
-def _run(images, cfg, seed, fps, ffmpeg=""):
+def _run(images, cfg, seed, fps):
     frames = _to_np(images)
-    out, fps_out, info = run_look(frames, cfg, seed=seed, fps_in=fps, progress=_progress(len(frames)), ffmpeg=ffmpeg)
+    out, fps_out, info = run_look(frames, cfg, seed=seed, fps_in=fps, progress=_progress(len(frames)))
     return _to_t(out), float(fps_out), info
 
 
@@ -81,7 +81,6 @@ class H3RLook:
                 "codec": (["preset", "off", "h264", "hevc", "mpeg2", "jpeg"], {"default": "preset"}),
                 "overrides": ("STRING", {"multiline": True, "default": "",
                                          "tooltip": "stage.param=value per line, e.g. vhs.dropouts=20"}),
-                "ffmpeg_path": ("STRING", {"default": ""}),
             },
         }
 
@@ -92,7 +91,7 @@ class H3RLook:
     DESCRIPTION = "Phone video / VHS / Hi8 / cinema-camera look with presets, strength, per-group amounts and audio."
 
     def apply(self, images, preset, strength, seed, fps, audio=None, output_fps="preset", tape_fields="preset",
-              tape_aspect="preset", tape_out_height=0, codec="preset", overrides="", ffmpeg_path="", **groups):
+              tape_aspect="preset", tape_out_height=0, codec="preset", overrides="", **groups):
         groups = {("audio" if k == "audio_amount" else k): float(v) for k, v in groups.items() if k in GROUP_NAMES or k == "audio_amount"}
         cfg = build_config(preset, strength, groups, "")
         if output_fps != "preset":
@@ -112,7 +111,7 @@ class H3RLook:
             cfg["compression"]["enabled"] = True
         if overrides.strip():
             cfg = _apply_overrides(cfg, overrides)
-        img, fps_out, info = _run(images, cfg, seed, fps, ffmpeg_path)
+        img, fps_out, info = _run(images, cfg, seed, fps)
         a = cfg["audio"]
         aud = _audio(audio, a["mode"], a["amount"] if a.get("enabled") else 0.0, seed)
         return (img, aud, fps_out, json.dumps(info))
@@ -289,13 +288,12 @@ class H3RLookCompression(_StageBase):
     def INPUT_TYPES(cls):
         return {"required": {**cls._common(), "codec": (["hevc", "h264", "mpeg2", "jpeg"],),
                              "bitrate_mbps_at_1080p30": _f(10.0, 0.2, 100, 0.1), "gop_seconds": _f(1.0, 0.04, 10),
-                             "jpeg_quality": ("INT", {"default": 60, "min": 5, "max": 100})},
-                "optional": {"ffmpeg_path": ("STRING", {"default": ""})}}
+                             "jpeg_quality": ("INT", {"default": 60, "min": 5, "max": 100})}}
 
-    def apply(self, images, seed, fps, codec, bitrate_mbps_at_1080p30, gop_seconds, jpeg_quality, ffmpeg_path=""):
+    def apply(self, images, seed, fps, codec, bitrate_mbps_at_1080p30, gop_seconds, jpeg_quality):
         cfg = single_stage_config("compression", dict(codec=codec, bitrate_mbps_1080p30=bitrate_mbps_at_1080p30,
                                                       gop_s=gop_seconds, jpeg_quality=jpeg_quality))
-        return (_run(images, cfg, seed, fps, ffmpeg_path)[0],)
+        return (_run(images, cfg, seed, fps)[0],)
 
 
 class H3RLookCadence:
